@@ -51,7 +51,7 @@ public class ComplexGraphTests
     }
 
     [Fact]
-    public void LabelPosition()
+    public void GraphLabelIsAtTop()
     {
         using var container = BuildGraphContainer();
 

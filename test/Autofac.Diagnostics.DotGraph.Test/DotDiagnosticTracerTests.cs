@@ -10,7 +10,7 @@ namespace Autofac.Diagnostics.DotGraph.Test;
 public class DotDiagnosticTracerTests
 {
     [Fact]
-    public void OnOperationStart_AddsOperation()
+    public void Write_OperationStart()
     {
         var tracer = new TestTracer();
         tracer.TestWrite(DiagnosticEventKeys.OperationStart, new OperationStartDiagnosticData(MockResolveOperation(), MockResolveRequest()));
@@ -18,7 +18,7 @@ public class DotDiagnosticTracerTests
     }
 
     [Fact]
-    public void OnOperationStart_NoDataSkipsOperation()
+    public void Write_OperationStartWithoutData()
     {
         var tracer = new TestTracer();
         tracer.TestWrite(DiagnosticEventKeys.OperationStart, null);
@@ -26,7 +26,7 @@ public class DotDiagnosticTracerTests
     }
 
     [Fact]
-    public void OnOperationSuccess_CompletesOperation()
+    public void Write_OperationSuccess()
     {
         var tracer = new TestTracer();
         var called = false;
@@ -42,7 +42,7 @@ public class DotDiagnosticTracerTests
     }
 
     [Fact]
-    public void OnOperationSuccess_NoDataSkipsOperation()
+    public void Write_OperationSuccessWithoutData()
     {
         var tracer = new TestTracer();
         var op = MockResolveOperation();
@@ -59,7 +59,7 @@ public class DotDiagnosticTracerTests
     }
 
     [Fact]
-    public void OnOperationFailure_CompletesOperation()
+    public void Write_OperationFailure()
     {
         var tracer = new TestTracer();
         var called = false;
@@ -75,7 +75,7 @@ public class DotDiagnosticTracerTests
     }
 
     [Fact]
-    public void OnOperationFailure_NoDataSkipsOperation()
+    public void Write_OperationFailureWithoutData()
     {
         var tracer = new TestTracer();
         var op = MockResolveOperation();
@@ -92,7 +92,7 @@ public class DotDiagnosticTracerTests
     }
 
     [Fact]
-    public void OnRequestStart_NoOperation()
+    public void Write_RequestStartWithoutOperation()
     {
         var tracer = new TestTracer();
         tracer.TestWrite(DiagnosticEventKeys.RequestStart, new RequestDiagnosticData(MockResolveOperation(), MockResolveRequestContext()));
@@ -100,7 +100,7 @@ public class DotDiagnosticTracerTests
     }
 
     [Fact]
-    public void OnRequestSuccess_NoStartOperation()
+    public void Write_RequestSuccessWithoutRequestStart()
     {
         var tracer = new TestTracer();
         var op = MockResolveOperation();
@@ -113,7 +113,7 @@ public class DotDiagnosticTracerTests
     }
 
     [Fact]
-    public void OnRequestFailure_NoStartOperation()
+    public void Write_RequestFailureWithoutRequestStart()
     {
         var tracer = new TestTracer();
         var op = MockResolveOperation();
