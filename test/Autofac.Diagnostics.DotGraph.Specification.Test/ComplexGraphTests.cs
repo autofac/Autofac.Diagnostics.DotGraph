@@ -3,7 +3,7 @@
 
 using Xunit.Abstractions;
 
-namespace Autofac.Diagnostics.DotGraph.Test;
+namespace Autofac.Diagnostics.DotGraph.Specification.Test;
 
 public class ComplexGraphTests
 {
@@ -89,7 +89,7 @@ public class ComplexGraphTests
 
         // Label should be pretty-printed.
         Assert.NotNull(result);
-        Assert.Contains("label=<Autofac.Diagnostics.DotGraph.Test.ComplexGraphTests.IHandler&lt;string&gt;", result, StringComparison.Ordinal);
+        Assert.Contains("label=<Autofac.Diagnostics.DotGraph.Specification.Test.ComplexGraphTests.IHandler&lt;string&gt;", result, StringComparison.Ordinal);
 
         // No raw type names.
         Assert.DoesNotContain("`1", result, StringComparison.Ordinal);

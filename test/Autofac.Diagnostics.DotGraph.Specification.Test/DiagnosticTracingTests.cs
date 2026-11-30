@@ -3,7 +3,7 @@
 
 using Autofac.Core;
 
-namespace Autofac.Diagnostics.DotGraph.Test;
+namespace Autofac.Diagnostics.DotGraph.Specification.Test;
 
 public class DiagnosticTracingTests
 {
