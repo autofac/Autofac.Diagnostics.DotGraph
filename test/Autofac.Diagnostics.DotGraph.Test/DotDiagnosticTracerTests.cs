@@ -10,6 +10,39 @@ namespace Autofac.Diagnostics.DotGraph.Test;
 public class DotDiagnosticTracerTests
 {
     [Fact]
+    public void Write_OperationFailure()
+    {
+        var tracer = new TestTracer();
+        var called = false;
+        tracer.OperationCompleted += (sender, args) =>
+        {
+            called = true;
+        };
+        var op = MockResolveOperation();
+        tracer.TestWrite(DiagnosticEventKeys.OperationStart, new OperationStartDiagnosticData(op, MockResolveRequest()));
+        tracer.TestWrite(DiagnosticEventKeys.OperationFailure, new OperationFailureDiagnosticData(op, new DivideByZeroException()));
+        Assert.Equal(0, tracer.OperationsInProgress);
+        Assert.True(called);
+    }
+
+    [Fact]
+    public void Write_OperationFailureWithoutData()
+    {
+        var tracer = new TestTracer();
+        var op = MockResolveOperation();
+        var called = false;
+        tracer.OperationCompleted += (sender, args) =>
+        {
+            called = true;
+        };
+
+        tracer.TestWrite(DiagnosticEventKeys.OperationStart, new OperationStartDiagnosticData(op, MockResolveRequest()));
+        tracer.TestWrite(DiagnosticEventKeys.OperationFailure, null);
+        Assert.Equal(1, tracer.OperationsInProgress);
+        Assert.False(called);
+    }
+
+    [Fact]
     public void Write_OperationStart()
     {
         var tracer = new TestTracer();
@@ -59,36 +92,16 @@ public class DotDiagnosticTracerTests
     }
 
     [Fact]
-    public void Write_OperationFailure()
-    {
-        var tracer = new TestTracer();
-        var called = false;
-        tracer.OperationCompleted += (sender, args) =>
-        {
-            called = true;
-        };
-        var op = MockResolveOperation();
-        tracer.TestWrite(DiagnosticEventKeys.OperationStart, new OperationStartDiagnosticData(op, MockResolveRequest()));
-        tracer.TestWrite(DiagnosticEventKeys.OperationFailure, new OperationFailureDiagnosticData(op, new DivideByZeroException()));
-        Assert.Equal(0, tracer.OperationsInProgress);
-        Assert.True(called);
-    }
-
-    [Fact]
-    public void Write_OperationFailureWithoutData()
+    public void Write_RequestFailureWithoutRequestStart()
     {
         var tracer = new TestTracer();
         var op = MockResolveOperation();
-        var called = false;
-        tracer.OperationCompleted += (sender, args) =>
-        {
-            called = true;
-        };
-
         tracer.TestWrite(DiagnosticEventKeys.OperationStart, new OperationStartDiagnosticData(op, MockResolveRequest()));
-        tracer.TestWrite(DiagnosticEventKeys.OperationFailure, null);
-        Assert.Equal(1, tracer.OperationsInProgress);
-        Assert.False(called);
+
+        // Should have a request start before ending, but make sure we don't
+        // explode if something weird happens.
+        var exception = Record.Exception(() => tracer.TestWrite(DiagnosticEventKeys.RequestFailure, new RequestFailureDiagnosticData(op, MockResolveRequestContext(), new DivideByZeroException())));
+        Assert.Null(exception);
     }
 
     [Fact]
@@ -109,19 +122,6 @@ public class DotDiagnosticTracerTests
         // Should have a request start before ending, but make sure we don't
         // explode if something weird happens.
         var exception = Record.Exception(() => tracer.TestWrite(DiagnosticEventKeys.RequestSuccess, new RequestDiagnosticData(op, MockResolveRequestContext())));
-        Assert.Null(exception);
-    }
-
-    [Fact]
-    public void Write_RequestFailureWithoutRequestStart()
-    {
-        var tracer = new TestTracer();
-        var op = MockResolveOperation();
-        tracer.TestWrite(DiagnosticEventKeys.OperationStart, new OperationStartDiagnosticData(op, MockResolveRequest()));
-
-        // Should have a request start before ending, but make sure we don't
-        // explode if something weird happens.
-        var exception = Record.Exception(() => tracer.TestWrite(DiagnosticEventKeys.RequestFailure, new RequestFailureDiagnosticData(op, MockResolveRequestContext(), new DivideByZeroException())));
         Assert.Null(exception);
     }
 

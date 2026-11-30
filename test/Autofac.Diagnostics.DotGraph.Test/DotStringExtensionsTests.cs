@@ -6,14 +6,6 @@ namespace Autofac.Diagnostics.DotGraph.Test;
 public class DotStringExtensionsTests
 {
     [Fact]
-    public void Wrap_ShortString()
-    {
-        var input = "This is short.";
-        var actual = DotStringExtensions.Wrap(input);
-        Assert.Equal(input, actual);
-    }
-
-    [Fact]
     public void Wrap_LongString()
     {
         var input = "This is a very long string. It should line wrap so it isn't this long, but that's why this test is here - to see if it line wraps or not. If it doesn't line wrap, then the function isn't working.";
@@ -29,5 +21,13 @@ public class DotStringExtensionsTests
         var expected = "Thisisunrealisticbutislongerthantheallow\nedlinelengthwithnowheretotbreaksowehavet\noforceit.".Replace("\n", Environment.NewLine, StringComparison.Ordinal);
         var actual = DotStringExtensions.Wrap(input);
         Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Wrap_ShortString()
+    {
+        var input = "This is short.";
+        var actual = DotStringExtensions.Wrap(input);
+        Assert.Equal(input, actual);
     }
 }

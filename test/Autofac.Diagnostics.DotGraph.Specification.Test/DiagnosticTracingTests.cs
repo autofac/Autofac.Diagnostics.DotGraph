@@ -31,10 +31,28 @@ public class DiagnosticTracingTests
     }
 
     [Fact]
-    public void DiagnosticTracerRaisesEventsOnSuccess()
+    public void DiagnosticTracerDoesNotLeakMemory()
     {
         var containerBuilder = new ContainerBuilder();
-        containerBuilder.Register(ctxt => "Hello");
+        containerBuilder.RegisterType<Implementor>().As<IService>();
+        containerBuilder.RegisterDecorator<Decorator, IService>();
+        var container = containerBuilder.Build();
+
+        var tracer = new DotDiagnosticTracer();
+        container.SubscribeToDiagnostics(tracer);
+        container.Resolve<IService>();
+
+        // The dictionary of tracked operations and
+        // graphs should be empty.
+        Assert.Equal(0, tracer.OperationsInProgress);
+    }
+
+    [Fact]
+    public void DiagnosticTracerHandlesDecorators()
+    {
+        var containerBuilder = new ContainerBuilder();
+        containerBuilder.RegisterType<Implementor>().As<IService>();
+        containerBuilder.RegisterDecorator<Decorator, IService>();
         var container = containerBuilder.Build();
 
         var tracer = new DotDiagnosticTracer();
@@ -46,12 +64,9 @@ public class DiagnosticTracingTests
             lastOpResult = args.TraceContent;
         };
 
-        container.Resolve<string>();
+        container.Resolve<IService>();
 
-        Assert.NotNull(lastOpResult);
-        Assert.Contains("λ:string", lastOpResult, StringComparison.Ordinal);
-        Assert.StartsWith("digraph G {", lastOpResult, StringComparison.Ordinal);
-        Assert.EndsWith("}", lastOpResult.Trim(), StringComparison.Ordinal);
+        Assert.Contains("Decorator", lastOpResult, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -78,11 +93,10 @@ public class DiagnosticTracingTests
     }
 
     [Fact]
-    public void DiagnosticTracerHandlesDecorators()
+    public void DiagnosticTracerRaisesEventsOnSuccess()
     {
         var containerBuilder = new ContainerBuilder();
-        containerBuilder.RegisterType<Implementor>().As<IService>();
-        containerBuilder.RegisterDecorator<Decorator, IService>();
+        containerBuilder.Register(ctxt => "Hello");
         var container = containerBuilder.Build();
 
         var tracer = new DotDiagnosticTracer();
@@ -94,25 +108,11 @@ public class DiagnosticTracingTests
             lastOpResult = args.TraceContent;
         };
 
-        container.Resolve<IService>();
+        container.Resolve<string>();
 
-        Assert.Contains("Decorator", lastOpResult, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void DiagnosticTracerDoesNotLeakMemory()
-    {
-        var containerBuilder = new ContainerBuilder();
-        containerBuilder.RegisterType<Implementor>().As<IService>();
-        containerBuilder.RegisterDecorator<Decorator, IService>();
-        var container = containerBuilder.Build();
-
-        var tracer = new DotDiagnosticTracer();
-        container.SubscribeToDiagnostics(tracer);
-        container.Resolve<IService>();
-
-        // The dictionary of tracked operations and
-        // graphs should be empty.
-        Assert.Equal(0, tracer.OperationsInProgress);
+        Assert.NotNull(lastOpResult);
+        Assert.Contains("λ:string", lastOpResult, StringComparison.Ordinal);
+        Assert.StartsWith("digraph G {", lastOpResult, StringComparison.Ordinal);
+        Assert.EndsWith("}", lastOpResult.Trim(), StringComparison.Ordinal);
     }
 }
