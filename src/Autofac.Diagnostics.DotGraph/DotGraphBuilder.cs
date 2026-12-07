@@ -259,7 +259,7 @@ internal class DotGraphBuilder
                     // analyzer thinks it could be in that GraphEdge.ctor
                     // call.
                     request.Edges.Remove(duplicateEdge);
-                    request.Edges.Add(new GraphEdge(sourceId, duplicateEdge!.Service));
+                    request.Edges.Add(new GraphEdge(sourceId, duplicateEdge.Service));
                     if (!source.Services.ContainsKey(duplicateEdge.Service))
                     {
                         source.Services.Add(duplicateEdge.Service, Guid.NewGuid());
